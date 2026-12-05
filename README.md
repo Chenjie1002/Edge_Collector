@@ -9,8 +9,9 @@ Offline Raspberry Pi edge MES demo for one simulated production line.
 - `s7-plc-sim`: three-station Snap7 V-PLC with strict ACK and runtime profiles
 - `collector`: polling collector, event detector, outbox writer
 - `api`: FastAPI query service
-- `grafana`: dashboard
-- `sync-worker`: Oracle sync mock worker; Phase-2 out of scope
+- `dashboard`: Next.js product dashboard; this is the default Demo entry at `:3001`
+- `grafana`, `prometheus`, `node-exporter`: optional Grafana ops dashboards and host monitoring; start with Compose profile `observability`. Grafana is not the default Demo entry, and its panels are not migrated into Next.js.
+- `sync-worker`: optional Oracle sync mock worker; start with Compose profile `sync`. Real Oracle sync remains out of scope. The mock worker and outbox stay in the repo; default Compose simply does not start the worker.
 
 ## Run
 
@@ -19,22 +20,15 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-Default Compose does not start `simulator`. To restore the legacy DB100 fill path (for use with `LEGACY_SNAPSHOT_LOOP`):
+Default Compose starts PostgreSQL, the V-PLC (`s7-plc-sim`), collector, FastAPI,
+and the Next.js dashboard. It does not start `simulator`, Grafana, Prometheus,
+node-exporter, or `sync-worker`.
 
-```bash
-LEGACY_DB100_SYNC=true docker compose --profile legacy up -d --build
-```
-
-Grafana:
+Main Demo entry (Next.js):
 
 ```text
-http://<host>:3000
+http://<host>:3001
 ```
-
-Grafana and PostgreSQL credentials are configured through `.env`. The values in
-`.env.example` are public Demo defaults, not production secrets. Replace them
-before starting a shared or exposed environment, and do not commit the resulting
-`.env`.
 
 API:
 
@@ -47,6 +41,43 @@ V-PLC control:
 ```text
 http://<host>:8200/vplc
 ```
+
+### Optional Compose profiles
+
+Default Compose does not start `simulator`. To restore the legacy DB100 fill path (for use with `LEGACY_SNAPSHOT_LOOP`):
+
+```bash
+LEGACY_DB100_SYNC=true docker compose --profile legacy up -d --build
+```
+
+To start optional Grafana ops dashboards and host monitoring (`grafana` on `:3000`, `prometheus`, `node-exporter`):
+
+```bash
+docker compose --profile observability up -d --build
+```
+
+Grafana (optional, not the default Demo entry):
+
+```text
+http://<host>:3000
+```
+
+To start the mock Oracle sync worker (the cycle path may still write an outbox; this profile only starts the mock consumer, and does not mean Oracle sync has been removed or completed):
+
+```bash
+docker compose --profile sync up -d --build
+```
+
+Profiles can be combined, for example:
+
+```bash
+docker compose --profile observability --profile sync up -d --build
+```
+
+Grafana and PostgreSQL credentials are configured through `.env`. The values in
+`.env.example` are public Demo defaults, not production secrets. Replace them
+before starting a shared or exposed environment, and do not commit the resulting
+`.env`.
 
 The default `normal` profile uses the controlled station baseline in
 `config/vplc.yaml` and locks runtime cycle-time edits. For an explicitly accelerated
@@ -67,7 +98,8 @@ VPLC_PROFILE=fast docker compose up -d --build s7-plc-sim
 - `docs/releases/phase1_pass_release_note.md`: frozen Phase-1 PASS release summary
 
 Current development scope is the single-machine offline Demo. Oracle integration
-is not part of the current phase; `sync-worker` remains mock-only.
+is not part of the current phase; `sync-worker` remains mock-only and starts only
+with Compose profile `sync`.
 
 ## Development Roadmap and Thread Model
 
