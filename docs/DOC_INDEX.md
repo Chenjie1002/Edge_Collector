@@ -1,6 +1,13 @@
 # Edge MES Demo 文档索引
 
-更新时间：2026-06-25
+更新时间：2026-12-05
+
+## 日常阅读入口
+
+- 仓库根目录 `README.md`：默认 Compose 启动方式与 Demo 主入口（Next.js `:3001`）。
+- [`current_status.md`](current_status.md) 的 `0P`：当前最高优先级 product/status truth。
+- 已对齐默认行为的 [`architecture.md`](architecture.md) 与 [`protocol.md`](protocol.md)：当前拓扑、入口和默认采集路径。
+- [`contracts/`](contracts/)：现行契约。
 
 ## 1. 当前协作范围
 
@@ -27,8 +34,8 @@ Phase-2 Out of Scope：
 
 | 文档 | 类型 | 用途 | 当前定位 |
 | --- | --- | --- | --- |
-| [`architecture.md`](architecture.md) | Architecture | 服务拓扑、数据流、数据库分层和架构约束 | 现有架构真源，不重复创建 architecture 文档 |
-| [`current_status.md`](current_status.md) | Project Status | 当前完成能力、限制、未完成事项和常用命令 | 仓库内项目状态真源；不另建 `PROJECT_STATUS.md` |
+| [`architecture.md`](architecture.md) | Architecture | 服务拓扑、数据流、数据库分层和架构约束 | 现有架构文档，已对齐当前默认 Compose 与入口；项目状态以 `current_status.md` 的 `0P` 为准 |
+| [`current_status.md`](current_status.md) | Project Status | 当前完成能力、限制、未完成事项和常用命令 | 仓库内项目状态真源；当前最高优先级是文内 `0P`；不另建 `PROJECT_STATUS.md` |
 | [`task_plan.md`](task_plan.md) | Roadmap | 阶段、优先级、执行顺序和验收建议 | 现有 roadmap 真源 |
 | [`edge_mes_demo_srs.md`](edge_mes_demo_srs.md) | SRS | 当前 Demo 的范围、功能和非功能需求 | 需求基线 |
 | [`decisions.md`](decisions.md) | ADR | 已确认的关键设计决策及原因 | 决策历史，不在 handoff 中重复解释 |
@@ -142,14 +149,14 @@ Sprint 3 当前状态：offline adapter implementation 与 R-N1/R-N2 recommendat
 | `config/mapping.yaml` | 新三工站协议 mapping |
 | `config/lines/` | Phase-2 柔性产线 YAML 示例；当前不参与运行 |
 | `common/line_config/` | strict loader/validator、resolved config、hash 与静态 load estimate |
-| `config/plc_mapping.yaml` | 旧 DB100 快照 mapping |
+| `config/plc_mapping.yaml` | 旧 DB100 快照 mapping；默认不使用，回滚需要，文件仍原地保留 |
 | `config/vplc.yaml` | V-PLC station baseline 与 Profile 配置 |
 | `s7_plc_sim/` | Snap7 V-PLC、三工站 pipeline 和控制页 |
-| `collector/` | DB100 快照采集与 DB101/102/103 事件采集 |
+| `collector/` | 默认由 `EventCollectorWorker` 采集 DB101/102/103；旧 DB100 快照循环保留但默认关闭 |
 | `api/` | KPI、事件、同步状态和追溯 API |
 | `db/init/` | PostgreSQL schema 和 seed |
 | `scripts/` | mapping 校验、S7 sample 读取和 Demo SQL 工具 |
-| `docker-compose.yml` | 单机 Demo 服务编排 |
+| `docker-compose.yml` | 单机 Demo 服务编排；默认启动 postgres / s7-plc-sim / collector / api / dashboard，可选服务用 profile |
 
 ## 8. 文档维护规则
 

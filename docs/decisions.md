@@ -1,6 +1,6 @@
 # 关键设计决策记录
 
-更新时间：2026-06-17
+更新时间：2026-12-05
 
 ## ADR-001: 本地数据库使用 PostgreSQL
 
@@ -39,6 +39,7 @@
 - DB100 当前存在语义兼容负担。
 - `ignore_edge` 在 mapping 中定义，但运行链路尚未完全切换。
 - 后续需要一次正式 DB100 语义迁移。
+- 当前运行时：该旧快照 / DB100 链路仍保留，但默认关闭（`LEGACY_SNAPSHOT_LOOP` 默认 `false`；`simulator` 需 profile `legacy`）。
 
 ## ADR-003: 三工站使用 DB101/DB102/DB103
 
@@ -144,6 +145,7 @@
 - Collector 内有两条链路：
   - old snapshot source
   - new event collector worker
+- 当前运行时：默认只跑 `EventCollectorWorker`；旧快照循环保留但默认关闭（`LEGACY_SNAPSHOT_LOOP` 默认 `false`）。
 
 ## ADR-008: V-PLC 三工站与旧 simulator 停机解耦
 

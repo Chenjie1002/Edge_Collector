@@ -1,6 +1,6 @@
 # 通讯协议、寄存器与数据格式
 
-更新时间：2026-06-19
+更新时间：2026-12-05
 
 > 本文件描述当前 Edge MES Demo 已实现的协议和地址。
 >
@@ -30,7 +30,7 @@
 
 | DB | 作用 | 当前状态 |
 | --- | --- | --- |
-| DB100 | 线级状态 / legacy dashboard 兼容 | 旧快照链路仍使用，部分字段与新协议语义存在兼容冲突 |
+| DB100 | 线级状态 / legacy dashboard 兼容 | 旧快照链路默认关闭，代码与映射保留供回滚；部分字段与新协议语义存在兼容冲突 |
 | DB101 | WS01 Screw Station | 新三工站事件采集已使用 |
 | DB102 | WS02 EOL Test Station | 新三工站事件采集已使用 |
 | DB103 | WS03 Label / Final Station | 新三工站事件采集已使用 |
@@ -39,8 +39,8 @@
 重要约束：
 
 - `config/mapping.yaml` 定义了目标协议。
-- `config/plc_mapping.yaml` 是旧 DB100 快照采集映射，暂时保留。
-- DB100 继续兼容旧 dashboard，不承载新 identity。
+- `config/plc_mapping.yaml` 是旧 DB100 快照采集映射，默认不使用，回滚旧快照链路时需要，文件仍原地保留。
+- DB100 仍可用于兼容旧 dashboard，但默认不灌数、不采集，不承载新 identity。
 - `config/mapping.yaml` 的 line read plan 固定读取 DB104。
 
 ### 2.1 DB104 线级 Runtime

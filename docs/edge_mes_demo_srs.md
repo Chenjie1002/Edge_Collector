@@ -1,7 +1,7 @@
 # Edge MES Demo 技术方案与软件需求规格说明
 
-更新时间：2026-06-17  
-适用阶段：V-PLC + Edge Collector + PostgreSQL + FastAPI + Grafana Demo  
+更新时间：2026-12-05  
+适用阶段：V-PLC + Edge Collector + PostgreSQL + FastAPI + Next.js 看板 Demo；Grafana 工程监控仍在范围内，但默认不启动  
 部署目标：Raspberry Pi 5B，8GB RAM，SSD，Docker Compose  
 本地项目目录：`/Users/chenjie/Documents/MES/edge-mes-demo`  
 树莓派部署目录：`/opt/edge-mes-demo`
@@ -39,9 +39,10 @@
 - Edge Collector 通过 Snap7 Client 读取 DB 块。
 - 本地 PostgreSQL 存储原始 PLC sample、cycle event、quality event 和 collector runtime status。
 - FastAPI 提供追溯页面和查询 API。
-- Grafana 提供工程监控 dashboard。
-- Prometheus + node-exporter 提供树莓派主机监控。
-- Sync worker 当前为 mock，作为 Oracle 主动同步预留。
+- Next.js 看板（`:3001`）是默认 Demo 展示入口。
+- Grafana 仍提供工程监控 dashboard，当前默认不启动，需 `docker compose --profile observability up`；未从产品范围移除。
+- Prometheus + node-exporter 仍提供树莓派主机监控，同样需 `observability` profile。
+- Sync worker 当前为 mock，作为 Oracle 主动同步预留；默认 Compose 不启动，需 `--profile sync`。这不是已删除或已完成的 Oracle 同步。
 
 ### 3.2 后续扩展范围
 
@@ -93,43 +94,48 @@
 
 ## 4. 总体架构
 
+默认 Compose 启动 `postgres`、`s7-plc-sim`、`collector`、`api`、`dashboard`。下图中标了 profile 的服务默认不启动。
+
 ```mermaid
 flowchart LR
   subgraph Pi["Raspberry Pi 5B / Docker Compose"]
     Postgres[("PostgreSQL\nedge_mes")]
-    Simulator["Legacy Business Simulator\n:8100"]
     VPLC["S7 V-PLC\nSnap7 :1102\nControl UI :8200"]
     Collector["Edge Collector"]
     API["FastAPI\n:8000"]
-    Grafana["Grafana\n:3000"]
-    Prom["Prometheus\n:9090"]
-    NodeExporter["Node Exporter\n:9100"]
-    Sync["Sync Worker\nOracle Mock"]
+    Dashboard["Next.js Dashboard\n:3001 默认入口"]
+    Simulator["Legacy Business Simulator\n:8100\nprofile legacy"]
+    Grafana["Grafana\n:3000\nprofile observability"]
+    Prom["Prometheus\n:9090\nprofile observability"]
+    NodeExporter["Node Exporter\n:9100\nprofile observability"]
+    Sync["Sync Worker\nOracle Mock\nprofile sync"]
   end
 
-  Simulator -->|"legacy DB100 state"| VPLC
-  VPLC -->|"S7 DB100/101/102/103"| Collector
+  Simulator -->|"optional legacy DB100 state"| VPLC
+  VPLC -->|"S7 DB101/102/103；DB100 默认关闭"| Collector
   Collector -->|"raw sample / events / status"| Postgres
   API --> Postgres
-  Grafana --> Postgres
-  Grafana --> Prom
-  Prom --> NodeExporter
-  Sync -->|"future active push"| Oracle[(Oracle Server)]
+  Dashboard --> API
+  Grafana -.-> Postgres
+  Grafana -.-> Prom
+  Prom -.-> NodeExporter
+  Sync -.->|"future active push"| Oracle[(Oracle Server)]
 ```
 
 ### 4.1 服务清单
 
-| Service | Container | Port | 说明 |
-| --- | --- | --- | --- |
-| `postgres` | `edge-mes-postgres` | 5432 | 本地 PostgreSQL 数据库 |
-| `simulator` | `edge-mes-simulator` | 8100 | 旧业务模拟和旧控制页面 |
-| `s7-plc-sim` | `edge-mes-s7-plc-sim` | 1102, 8200 | S7 V-PLC 和控制台 |
-| `collector` | `edge-mes-collector` | internal | DB 读取、事件采集、快照采集 |
-| `api` | `edge-mes-api` | 8000 | FastAPI、追溯页面、查询接口 |
-| `grafana` | `edge-mes-grafana` | 3000 | 工程 dashboard |
-| `prometheus` | `edge-mes-prometheus` | 9090 | 主机监控指标存储 |
-| `node-exporter` | `edge-mes-node-exporter` | 9100 | 树莓派主机指标采集 |
-| `sync-worker` | `edge-mes-sync-worker` | internal | Oracle 同步预留，当前 mock |
+| Service | Container | Port | 说明 | 默认启动 |
+| --- | --- | --- | --- | --- |
+| `postgres` | `edge-mes-postgres` | 5432 | 本地 PostgreSQL 数据库 | 是 |
+| `s7-plc-sim` | `edge-mes-s7-plc-sim` | 1102, 8200 | S7 V-PLC 和控制台 | 是 |
+| `collector` | `edge-mes-collector` | internal | DB 读取与事件采集；旧快照循环默认关闭 | 是 |
+| `api` | `edge-mes-api` | 8000 | FastAPI、追溯页面、查询接口 | 是 |
+| `dashboard` | `edge-mes-dashboard` | 3001 | Next.js 产品看板，默认 Demo 入口 | 是 |
+| `simulator` | `edge-mes-simulator` | 8100 | 旧业务模拟和旧控制页面 | 否，profile `legacy` |
+| `grafana` | `edge-mes-grafana` | 3000 | 工程 dashboard；不是默认主看板 | 否，profile `observability` |
+| `prometheus` | `edge-mes-prometheus` | 9090 | 主机监控指标存储 | 否，profile `observability` |
+| `node-exporter` | `edge-mes-node-exporter` | 9100 | 树莓派主机指标采集 | 否，profile `observability` |
+| `sync-worker` | `edge-mes-sync-worker` | internal | Oracle 同步预留，当前 mock；默认不启动 | 否，profile `sync` |
 
 ## 5. 数据流
 
@@ -172,6 +178,8 @@ sequenceDiagram
 | D13 | 图片/视频短期缓存 | 工业相机媒体默认本地保留 7 天，长期进入归档 |
 | D14 | AI 外部算力执行 | Nvidia 边缘设备或服务器负责推理和长期分析 |
 
+当前运行时说明（不修改上表决策原文）：D03 的旧 DB100 快照链路仍保留，但默认关闭；D08 的 Grafana 工程监控仍在产品范围内，当前默认不启动，需 `--profile observability`。
+
 ## 7. PLC 通讯协议需求
 
 ### 7.1 通讯参数
@@ -192,7 +200,7 @@ sequenceDiagram
 
 | DB | 作用 | 当前状态 |
 | --- | --- | --- |
-| DB100 | 线级状态 / legacy dashboard 兼容 | 保留旧链路，语义与新协议未完全统一 |
+| DB100 | 线级状态 / legacy dashboard 兼容 | 旧链路保留但默认关闭，语义与新协议未完全统一 |
 | DB101 | WS01 Screw Station | 已用于事件采集 |
 | DB102 | WS02 EOL Test Station | 已用于事件采集 |
 | DB103 | WS03 Label / Final Station | 已用于事件采集 |
@@ -290,6 +298,8 @@ WS01 写入螺丝扭矩和角度数据。WS02 写入 EOL 电流、电压、测�
 - Collector 状态进入 `collector_runtime_status`。
 - 旧快照链路继续写入 `production_snapshot`，不被破坏。
 
+当前部署说明：上条验收标准指链路与表仍保留、不得删除；默认运行时不再写入旧快照表（`LEGACY_SNAPSHOT_LOOP` 默认关闭），回滚后仍可写入。
+
 ### FR-06 产品追溯
 
 系统应支持通过总成 ID、子件 DMC 或序号查询三工站追溯。
@@ -322,6 +332,8 @@ WS01 写入螺丝扭矩和角度数据。WS02 写入 EOL 电流、电压、测�
 - 树莓派主机 dashboard 显示 CPU、内存、磁盘、温度等。
 - Grafana 变量应正确展开，不应因工站变量带引号导致大面积无数据。
 
+当前部署说明：本需求仍有效，Grafana 未从产品范围移除；默认 Compose 不启动 Grafana，需要工程监控时使用 `docker compose --profile observability up`。
+
 ### FR-09 Oracle 同步预留
 
 系统应保留由树莓派主动推送数据到远端 Oracle 的架构。
@@ -333,6 +345,7 @@ WS01 写入螺丝扭矩和角度数据。WS02 写入 EOL 电流、电压、测�
 - 存在 `sync-worker` 服务。
 - 存在本地 outbox 或可扩展同步数据来源。
 - 当前必须保持 mock，不要求也不实施真实 Oracle 连接。
+- 当前部署说明：默认 Compose 不启动 mock `sync-worker`，需 `--profile sync`；cycle 路径仍可能写入 outbox。这不是已删除或已完成的 Oracle 同步。
 
 ## 9. 非功能需求
 
@@ -419,15 +432,29 @@ erDiagram
 
 ## 11. 外部访问入口
 
+默认 Demo 入口：
+
 | URL | 用途 |
 | --- | --- |
-| `http://10.0.0.217:3000` | Grafana |
-| `http://10.0.0.217:3000/d/edge-mes-overview` | 旧单线生产总览 |
-| `http://10.0.0.217:3000/d/edge-mes-station-traceability` | 三工站追溯与采集监控 |
-| `http://10.0.0.217:3000/d/raspberry-pi-host-monitor` | 树莓派主机监控 |
-| `http://10.0.0.217:8000/trace` | 三工站追溯页面 |
+| `http://10.0.0.217:3001` | Next.js 看板（默认 Demo 入口） |
+| `http://10.0.0.217:8000/health` | FastAPI 健康检查 |
 | `http://10.0.0.217:8200/vplc` | V-PLC 控制台 |
-| `http://10.0.0.217:8100/control` | 旧场景控制台 |
+
+既有 API 追溯页面（默认 API 仍提供，但不是 Demo 主入口）：
+
+| URL | 用途 |
+| --- | --- |
+| `http://10.0.0.217:8000/trace` | 既有三工站追溯页面 |
+
+可选入口（对应服务需先用 profile 启动）：
+
+| URL | 用途 | 需要的 profile |
+| --- | --- | --- |
+| `http://10.0.0.217:3000` | Grafana（可选工程监控，不是默认主看板） | `observability` |
+| `http://10.0.0.217:3000/d/edge-mes-overview` | 旧单线生产总览 | `observability` |
+| `http://10.0.0.217:3000/d/edge-mes-station-traceability` | 三工站追溯与采集监控 | `observability` |
+| `http://10.0.0.217:3000/d/raspberry-pi-host-monitor` | 树莓派主机监控 | `observability` |
+| `http://10.0.0.217:8100/control` | 旧场景控制台 | `legacy` |
 
 ## 12. 重要约束
 
@@ -435,7 +462,7 @@ erDiagram
 - 当前树莓派为 8GB RAM，系统运行在 SSD 上。
 - 系统必须离线可运行。
 - 不要删除或破坏旧 DB100、`production_snapshot`、`edge_mes_overview`。
-- `config/plc_mapping.yaml` 是旧 DB100 映射。
+- `config/plc_mapping.yaml` 是旧 DB100 映射，默认不使用，回滚旧快照链路时需要，文件仍原地保留。
 - `config/mapping.yaml` 是新三工站协议映射。
 - DB100 当前存在 legacy 兼容，不应直接假设已经完全符合新协议。
 - V-PLC 当前端口为 1102；真实 PLC 通常可能使用 102。
@@ -611,7 +638,7 @@ curl 'http://10.0.0.217:8000/trace/api/recent?status=completed_ok&limit=10'
 | --- | --- |
 | `docker-compose.yml` | 服务编排 |
 | `config/mapping.yaml` | 新三工站 PLC 协议 |
-| `config/plc_mapping.yaml` | 旧 DB100 协议 |
+| `config/plc_mapping.yaml` | 旧 DB100 协议；默认不使用，回滚需要 |
 | `db/init/003_event_schema.sql` | 新事件表 |
 | `s7_plc_sim/app/pipeline.py` | 三工站 WIP 模拟 |
 | `collector/app/services/event_collector.py` | S7 事件采集 |

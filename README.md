@@ -75,9 +75,9 @@ docker compose --profile observability --profile sync up -d --build
 ```
 
 Grafana and PostgreSQL credentials are configured through `.env`. The values in
-`.env.example` are public Demo defaults, not production secrets. Replace them
-before starting a shared or exposed environment, and do not commit the resulting
-`.env`.
+`.env.example` are public Demo defaults and local-Demo-only fallbacks, not
+production secrets. Use them only for a local Demo. Replace them before starting
+a shared or exposed environment, and do not commit the resulting `.env`.
 
 The default `normal` profile uses the controlled station baseline in
 `config/vplc.yaml` and locks runtime cycle-time edits. For an explicitly accelerated

@@ -1,6 +1,6 @@
 # Raspberry Pi 部署与运维
 
-更新时间：2026-06-19  
+更新时间：2026-12-05  
 部署目标：Raspberry Pi 5B，Docker Compose，单机离线 Edge MES Demo。
 
 > **安全要求：SSH 密码、私钥、Token、数据库生产密码及其他敏感凭据不得写入本仓库。**
@@ -56,6 +56,20 @@ docker compose up -d --build
 ```bash
 docker compose up -d
 ```
+
+默认 `docker compose up -d` 只启动 `postgres`、`s7-plc-sim`、`collector`、`api`、`dashboard`，
+不会拉起 `simulator`、`grafana`、`prometheus`、`node-exporter`、`sync-worker`。
+日常 Demo 主入口是 Next.js `http://<host>:3001`。可选服务需使用对应 Compose profile，
+完整说明见仓库根目录 `README.md`：
+
+```bash
+LEGACY_DB100_SYNC=true docker compose --profile legacy up -d --build
+docker compose --profile observability up -d --build
+docker compose --profile sync up -d --build
+```
+
+`legacy` 用于旧业务模拟器，`observability` 用于 Grafana `:3000` / Prometheus / node-exporter，
+`sync` 用于 mock `sync-worker`。默认不启动 mock 同步，并不表示 Oracle 同步已被删除或已完成。
 
 停止服务但保留容器和数据：
 
@@ -124,12 +138,15 @@ docker inspect --format '{{.Name}} {{.State.Status}} {{if .State.Health}}{{.Stat
   $(docker compose ps -q)
 ```
 
-### API
+### API 与默认看板
 
 ```bash
 curl -fsS http://127.0.0.1:8000/health
-curl -fsS http://127.0.0.1:8000/trace/api/recent
+curl -fsS http://127.0.0.1:3001/health
 ```
+
+默认日常健康检查以 API `:8000`、Next.js `:3001`、V-PLC `:8200` 和 PostgreSQL 为准。
+既有 `/trace/api/recent` 仍可由 API 提供，但不是默认 Demo 主入口。
 
 ### V-PLC
 
@@ -146,10 +163,15 @@ curl -fsS http://127.0.0.1:8200/vplc/state
 - `config_hash` 非空。
 - `require_ack=true`。
 
-### Simulator、Grafana、Prometheus
+### 可选 profile 服务（默认不检查）
+
+仅在已使用对应 profile 启动后检查。未启动时，下列端口不是日常默认健康检查项。
 
 ```bash
+# 需要 --profile legacy
 curl -fsS http://127.0.0.1:8100/health
+
+# 需要 --profile observability
 curl -fsS http://127.0.0.1:3000/api/health
 curl -fsS http://127.0.0.1:9090/-/healthy
 ```
@@ -285,9 +307,11 @@ docker compose up -d --build
 ```bash
 curl -fsS http://127.0.0.1:8200/vplc/state
 curl -fsS http://127.0.0.1:8000/health
-curl -fsS http://127.0.0.1:3000/api/health
-docker compose logs --tail 100 s7-plc-sim collector api
+curl -fsS http://127.0.0.1:3001/health
+docker compose logs --tail 100 s7-plc-sim collector api dashboard
 ```
+
+Grafana `:3000` 的 `/api/health` 不是默认更新后检查项；仅在使用 `--profile observability` 启动后检查。
 
 ## 7. 回滚建议
 
@@ -353,9 +377,10 @@ docker compose logs --tail 100 s7-plc-sim collector api
 ### API 与可视化
 
 - [ ] API `/health` 正常。
-- [ ] Trace API 可返回最近三工站事件。
-- [ ] Grafana `/api/health` 正常。
-- [ ] Prometheus `/-/healthy` 正常。
+- [ ] Next.js 看板 `:3001/health` 正常（默认 Demo 入口）。
+- [ ] Trace API 可返回最近三工站事件（既有 API，不是默认主入口）。
+- [ ] 仅在已启用 `observability` profile 时检查 Grafana `/api/health`。
+- [ ] 仅在已启用 `observability` profile 时检查 Prometheus `/-/healthy`。
 - [ ] Dashboard 的三工站 Cycle Time 恢复到预期范围。
 
 ### 日志
@@ -399,6 +424,9 @@ browser
 Grafana
   -> host port 3000 unchanged
 ```
+
+日常默认入口以仓库根目录 `README.md` 为准：Next.js `:3001`；Grafana 需
+`--profile observability` 才会启动，不是默认主看板。本节其余文字是历史 Gate B 流程，不改写。
 
 浏览器只访问 Raspberry Pi 的 host port `3001`，不得解析或直接访问 Compose service
 DNS `api`。`http://api:8000` 只由 Dashboard server-side 使用。
