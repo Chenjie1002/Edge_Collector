@@ -31,3 +31,8 @@ def snap7_port() -> int:
 
 def event_collector_enabled() -> bool:
     return os.environ.get("EVENT_COLLECTOR_ENABLED", "true").lower() == "true"
+
+
+def legacy_snapshot_loop_enabled() -> bool:
+    return os.environ.get("LEGACY_SNAPSHOT_LOOP", "false").lower() == "true"
+

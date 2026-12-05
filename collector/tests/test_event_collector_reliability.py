@@ -774,6 +774,8 @@ class RuntimeLoadedObservabilityTest(unittest.TestCase):
 
         with patch.object(collector_main, "load_config", return_value={"collector": {}}), patch.object(
             collector_main, "event_collector_enabled", return_value=True
+        ), patch.object(
+            collector_main, "legacy_snapshot_loop_enabled", return_value=True
         ), patch.object(collector_main, "EventCollectorWorker", FakeEventWorker), patch.object(
             collector_main, "threading"
         ) as threading_module, patch.object(collector_main, "SimulatorSource", return_value=StopSource()), patch.object(
@@ -887,6 +889,8 @@ class RuntimeLoadedObservabilityTest(unittest.TestCase):
 
         with patch.object(collector_main, "load_config", return_value={"collector": {}}), patch.object(
             collector_main, "event_collector_enabled", return_value=False
+        ), patch.object(
+            collector_main, "legacy_snapshot_loop_enabled", return_value=True
         ), patch.object(collector_main, "EventCollectorWorker", UnexpectedEventWorker), patch.object(
             collector_main, "SimulatorSource", return_value=StopSource()
         ), patch.object(collector_main, "Storage", return_value=FakeStorage()), patch.object(
