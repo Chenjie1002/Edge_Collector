@@ -155,7 +155,7 @@ Sprint 3 当前状态：offline adapter implementation 与 R-N1/R-N2 recommendat
 | `collector/` | 默认由 `EventCollectorWorker` 采集 DB101/102/103；旧 DB100 快照循环保留但默认关闭 |
 | `api/` | 当前 Demo 主路径是 v2（`/api/v2/production/...`、`/api/v2/process-metrics`）；旧 `/kpi`、`/machines`、`/events`、`/sync`、`/trace` 仍挂载，但已标记废弃，仅兼容手工调试 / 旧书签 / 仍保留的调用 |
 | `db/init/` | PostgreSQL schema 和 seed |
-| `scripts/` | mapping 校验、S7 sample 读取和 Demo SQL 工具 |
+| `scripts/` | 保留 `validate_edge_mapping.py`、`read_s7_station_sample.py`、`run_non_db_pytest.py`。`archive/run_acceptance_sprint.py` 与 `archive/generate_shift_demo_sql.py` 是归档遗留脚本，不是当前 Demo 的主验收入口；前者若仍运行，Grafana 检查需要 `--profile observability`，且调用的 `/trace` 属于已标记废弃的旧面 |
 | `docker-compose.yml` | 单机 Demo 服务编排；默认启动 postgres / s7-plc-sim / collector / api / dashboard，可选服务用 profile |
 
 ## 8. 文档维护规则

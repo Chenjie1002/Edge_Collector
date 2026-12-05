@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# Archived leftover, not the current Demo main acceptance entry.
+# Still talks to V-PLC :8200, the deprecated /trace/api surface, and Grafana :3000.
+# Grafana checks require `docker compose --profile observability`. /trace is not the Demo main path.
+# This script is kept runnable but is not an official v2 / Next.js acceptance suite.
+
 from __future__ import annotations
 
 import argparse

@@ -4,7 +4,7 @@ import inspect
 import unittest
 from unittest.mock import patch
 
-from scripts.run_acceptance_sprint import (
+from scripts.archive.run_acceptance_sprint import (
     AcceptanceClient,
     collect_by_cycle_boot_regression,
     normalize_int_array,
@@ -70,7 +70,7 @@ class AcceptanceClientTraceByCycleTest(unittest.TestCase):
         client = AcceptanceClient("10.0.0.217")
 
         with patch(
-            "scripts.run_acceptance_sprint.http_json",
+            "scripts.archive.run_acceptance_sprint.http_json",
             return_value={"found": True},
         ) as request:
             client.trace_by_cycle(

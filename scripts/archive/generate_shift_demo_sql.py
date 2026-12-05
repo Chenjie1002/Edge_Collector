@@ -1,3 +1,7 @@
+# Archived leftover, not the current Demo main seed or acceptance path.
+# Still emits old LINE_01 shift demo data, including production_snapshot and sync_outbox.
+# This script is kept runnable for historical replay, not as an official current Demo seed.
+
 from __future__ import annotations
 
 import argparse
