@@ -146,7 +146,7 @@ curl -fsS http://127.0.0.1:3001/health
 ```
 
 默认日常健康检查以 API `:8000`、Next.js `:3001`、V-PLC `:8200` 和 PostgreSQL 为准。
-既有 `/trace/api/recent` 仍可由 API 提供，但不是默认 Demo 主入口。
+旧路由 `/kpi`、`/machines`、`/events`、`/sync`、`/trace` 仍由 API 提供，但已标记废弃，不是 Demo 主路径，仅兼容手工调试 / 旧书签 / 仍保留的调用。默认关闭旧快照循环后，`/kpi`、`/machines/.../current`、`/events` 不再有新的快照数据。
 
 ### V-PLC
 

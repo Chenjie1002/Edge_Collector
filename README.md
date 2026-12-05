@@ -36,6 +36,14 @@ API:
 http://<host>:8000/health
 ```
 
+The Demo API main path is the v2 routes consumed by the Next.js dashboard
+(`/api/v2/production/...` and `/api/v2/process-metrics`). Older `/kpi`,
+`/machines`, `/events`, `/sync`, and `/trace` routes stay mounted for
+compatibility with manual debugging, old bookmarks, and remaining callers;
+they are deprecated and are not the Demo main path. With the legacy snapshot
+loop off (the default), `/kpi`, `/machines/{id}/current`, and `/events` no
+longer receive new snapshot data.
+
 V-PLC control:
 
 ```text

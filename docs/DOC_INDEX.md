@@ -153,7 +153,7 @@ Sprint 3 当前状态：offline adapter implementation 与 R-N1/R-N2 recommendat
 | `config/vplc.yaml` | V-PLC station baseline 与 Profile 配置 |
 | `s7_plc_sim/` | Snap7 V-PLC、三工站 pipeline 和控制页 |
 | `collector/` | 默认由 `EventCollectorWorker` 采集 DB101/102/103；旧 DB100 快照循环保留但默认关闭 |
-| `api/` | KPI、事件、同步状态和追溯 API |
+| `api/` | 当前 Demo 主路径是 v2（`/api/v2/production/...`、`/api/v2/process-metrics`）；旧 `/kpi`、`/machines`、`/events`、`/sync`、`/trace` 仍挂载，但已标记废弃，仅兼容手工调试 / 旧书签 / 仍保留的调用 |
 | `db/init/` | PostgreSQL schema 和 seed |
 | `scripts/` | mapping 校验、S7 sample 读取和 Demo SQL 工具 |
 | `docker-compose.yml` | 单机 Demo 服务编排；默认启动 postgres / s7-plc-sim / collector / api / dashboard，可选服务用 profile |

@@ -11,7 +11,7 @@ from fastapi.responses import HTMLResponse
 from app.db import get_conn
 
 
-router = APIRouter(prefix="/trace", tags=["trace"])
+router = APIRouter(prefix="/trace", tags=["trace"], deprecated=True)
 
 
 def _serial_from_text(value: str | None) -> int | None:

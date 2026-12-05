@@ -2,7 +2,7 @@ from fastapi import APIRouter
 
 from app.db import get_conn
 
-router = APIRouter(prefix="/sync", tags=["sync"])
+router = APIRouter(prefix="/sync", tags=["sync"], deprecated=True)
 
 
 @router.get("/status")

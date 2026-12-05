@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 
 from app.db import get_conn
 
-router = APIRouter(prefix="/machines", tags=["machines"])
+router = APIRouter(prefix="/machines", tags=["machines"], deprecated=True)
 
 
 @router.get("")

@@ -137,11 +137,15 @@ sequenceDiagram
 | `http://10.0.0.217:8000/health` | FastAPI 健康检查 |
 | `http://10.0.0.217:8200/vplc` | V-PLC 控制台 |
 
-既有 API 追溯页面（默认 API 仍提供，但不是 Demo 主入口）：
+既有 API 兼容面（已废弃；默认 API 仍挂载，但不是 Demo 主路径，仅兼容手工调试 / 旧书签 / 仍保留的调用）。主入口仍是 Next.js `:3001` + FastAPI v2（`/api/v2/production/...`、`/api/v2/process-metrics`）。默认关闭旧快照循环后，`/kpi`、`/machines/{id}/current`、`/events` 不再有新的快照数据。
 
 | URL | 用途 |
 | --- | --- |
-| `http://10.0.0.217:8000/trace` | 既有三工站追溯页面 |
+| `http://10.0.0.217:8000/kpi` | 旧 KPI，读 `production_snapshot` |
+| `http://10.0.0.217:8000/machines` | 旧设备列表与当前快照 |
+| `http://10.0.0.217:8000/events` | 旧生产事件，读 `production_events` |
+| `http://10.0.0.217:8000/sync` | 旧 outbox 状态查询；cycle 路径仍可能写入 outbox，但 mock worker 默认不启动 |
+| `http://10.0.0.217:8000/trace` | 既有三工站追溯页面与旧 `/trace/api`；不是 Demo 主追溯路径 |
 
 可选入口（对应服务需先用 profile 启动）：
 

@@ -5,7 +5,7 @@ from fastapi import APIRouter, Query, Response
 
 from app.db import get_conn
 
-router = APIRouter(prefix="/kpi", tags=["kpi"])
+router = APIRouter(prefix="/kpi", tags=["kpi"], deprecated=True)
 
 
 def _parse_ts(value: str) -> datetime:

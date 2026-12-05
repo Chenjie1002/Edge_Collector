@@ -2,7 +2,7 @@ from fastapi import APIRouter
 
 from app.db import get_conn
 
-router = APIRouter(prefix="/events", tags=["events"])
+router = APIRouter(prefix="/events", tags=["events"], deprecated=True)
 
 
 @router.get("")
