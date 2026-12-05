@@ -5,7 +5,7 @@ Offline Raspberry Pi edge MES demo for one simulated production line.
 ## Services
 
 - `postgres`: local PostgreSQL storage
-- `simulator`: business-level production data simulator
+- `simulator`: optional legacy business-level simulator that fills DB100; start with Compose profile `legacy` and `LEGACY_DB100_SYNC=true`
 - `s7-plc-sim`: three-station Snap7 V-PLC with strict ACK and runtime profiles
 - `collector`: polling collector, event detector, outbox writer
 - `api`: FastAPI query service
@@ -17,6 +17,12 @@ Offline Raspberry Pi edge MES demo for one simulated production line.
 ```bash
 cp .env.example .env
 docker compose up -d --build
+```
+
+Default Compose does not start `simulator`. To restore the legacy DB100 fill path (for use with `LEGACY_SNAPSHOT_LOOP`):
+
+```bash
+LEGACY_DB100_SYNC=true docker compose --profile legacy up -d --build
 ```
 
 Grafana:

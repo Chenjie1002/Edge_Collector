@@ -20,6 +20,8 @@ services:
       retries: 10
 
   simulator:
+    profiles:
+      - legacy
     build: ./simulator
     container_name: edge-mes-simulator
     restart: unless-stopped
@@ -37,6 +39,7 @@ services:
     environment:
       TZ: Asia/Shanghai
       SIMULATOR_URL: http://simulator:8100
+      LEGACY_DB100_SYNC: ${LEGACY_DB100_SYNC:-false}
       S7_PORT: "1102"
       VPLC_CONTROL_PORT: "8200"
       VPLC_CONFIG_PATH: /app/config/vplc.yaml
@@ -51,8 +54,6 @@ services:
       - "1102:1102"
       - "8200:8200"
     depends_on:
-      simulator:
-        condition: service_started
       postgres:
         condition: service_healthy
 

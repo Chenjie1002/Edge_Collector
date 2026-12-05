@@ -22,6 +22,10 @@ logger = logging.getLogger("s7-plc-sim")
 logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
+def legacy_db100_sync_enabled() -> bool:
+    return os.environ.get("LEGACY_DB100_SYNC", "false").lower() == "true"
+
+
 def main() -> None:
     mapping = load_mapping()
     plc_cfg = mapping.get("plc", {})
@@ -30,6 +34,7 @@ def main() -> None:
     port = int(os.environ.get("S7_PORT", plc_cfg.get("port", 1102)))
     interval_ms = int(os.environ.get("S7_UPDATE_INTERVAL_MS", "200"))
     simulator_url = os.environ.get("SIMULATOR_URL", "http://simulator:8100")
+    legacy_db100_sync = legacy_db100_sync_enabled()
     control_port = int(os.environ.get("VPLC_CONTROL_PORT", "8200"))
     runtime_config_path = os.environ.get("VPLC_CONFIG_PATH", "/app/config/vplc.yaml")
     profile_override = os.environ.get("VPLC_PROFILE")
@@ -100,6 +105,7 @@ def main() -> None:
         runtime_config.station_dict(),
     )
     logger.info("V-PLC control API started port=%s path=/vplc", control_port)
+    logger.info("legacy DB100 simulator sync enabled=%s", legacy_db100_sync)
 
     try:
         heartbeat = 0
@@ -107,11 +113,12 @@ def main() -> None:
         last_snapshot_at = time.monotonic()
         while True:
             payload = {"running": True}
-            try:
-                payload = httpx.get(f"{simulator_url}/state", timeout=5).json()
-                write_state_to_db(db, payload, mapping)
-            except Exception:
-                logger.exception("failed to update legacy DB100 from simulator")
+            if legacy_db100_sync:
+                try:
+                    payload = httpx.get(f"{simulator_url}/state", timeout=5).json()
+                    write_state_to_db(db, payload, mapping)
+                except Exception:
+                    logger.exception("failed to update legacy DB100 from simulator")
             heartbeat += 1
             with pipeline_lock:
                 pipeline.tick(station_dbs, bool(payload.get("running", True)))
