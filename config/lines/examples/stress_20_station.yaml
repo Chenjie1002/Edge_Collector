@@ -1,3 +1,6 @@
+# Extension fixture, not the current Demo station count.
+# The current Demo remains a 3-station line, and the runtime path still uses config/mapping.yaml.
+# This file is kept for line_config loader/validator tests and future extension studies.
 # Synthetic, non-production configuration for loader/validator and future performance tests.
 # The 5-second stress timing below is simulation-only and is not an OEE/production default.
 schema_version: 1

@@ -121,8 +121,8 @@ Phase-2 Sprint 1：
 - [`reports/sprint1_verification_matrix.md`](reports/sprint1_verification_matrix.md)
 - [`reports/sprint1_reliability_config_review.md`](reports/sprint1_reliability_config_review.md)
 - `config/lines/demo_3_station.yaml`
-- `config/lines/demo_10_station.yaml`
-- `config/lines/stress_20_station.yaml`
+- `config/lines/examples/demo_10_station.yaml`（扩展夹具，不是当前 Demo 要支持的工位数）
+- `config/lines/examples/stress_20_station.yaml`（扩展夹具，不是当前 Demo 要支持的工位数）
 - `common/line_config/`
 
 Phase-2 Sprint 2 closeout：
@@ -147,7 +147,7 @@ Sprint 3 当前状态：offline adapter implementation 与 R-N1/R-N2 recommendat
 | 路径 | 作用 |
 | --- | --- |
 | `config/mapping.yaml` | 新三工站协议 mapping |
-| `config/lines/` | Phase-2 柔性产线 YAML 示例；当前不参与运行 |
+| `config/lines/` | 三工位示例 `demo_3_station.yaml` 保留在此；`examples/demo_10_station.yaml` 与 `examples/stress_20_station.yaml` 是扩展夹具，不是当前 Demo 要支持的工位数。这些 YAML 当前不参与运行；运行时主路径仍是 `config/mapping.yaml` |
 | `common/line_config/` | strict loader/validator、resolved config、hash 与静态 load estimate |
 | `config/plc_mapping.yaml` | 旧 DB100 快照 mapping；默认不使用，回滚需要，文件仍原地保留 |
 | `config/vplc.yaml` | V-PLC station baseline 与 Profile 配置 |

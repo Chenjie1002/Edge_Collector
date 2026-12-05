@@ -18,18 +18,19 @@ from common.line_config import (
 
 ROOT = Path(__file__).resolve().parents[1]
 LINES = ROOT / "config" / "lines"
+EXAMPLES = LINES / "examples"
 
 
 @pytest.mark.parametrize(
-    ("filename", "station_count"),
+    ("path", "station_count"),
     [
-        ("demo_3_station.yaml", 3),
-        ("demo_10_station.yaml", 10),
-        ("stress_20_station.yaml", 20),
+        (LINES / "demo_3_station.yaml", 3),
+        (EXAMPLES / "demo_10_station.yaml", 10),
+        (EXAMPLES / "stress_20_station.yaml", 20),
     ],
 )
-def test_example_line_configs_load(filename: str, station_count: int) -> None:
-    config = load_line_config(LINES / filename)
+def test_example_line_configs_load(path: Path, station_count: int) -> None:
+    config = load_line_config(path)
 
     assert len(config.stations) == station_count
     assert [station.station_order for station in config.stations] == sorted(
@@ -389,7 +390,7 @@ def test_profile_mode_and_simulation_timing_are_preserved() -> None:
 
 
 def test_stress_profile_is_non_production_and_keeps_production_timing() -> None:
-    config = load_line_config(LINES / "stress_20_station.yaml")
+    config = load_line_config(EXAMPLES / "stress_20_station.yaml")
 
     assert config.scenario.scenario_type == "stress"
     assert config.scenario.production is False
@@ -709,7 +710,7 @@ def test_route_entry_and_terminal_are_valid() -> None:
 
 
 def test_stress_config_exposes_hardware_and_load_summary() -> None:
-    config = load_line_config(LINES / "stress_20_station.yaml")
+    config = load_line_config(EXAMPLES / "stress_20_station.yaml")
     summary = estimate_config_load(config)
 
     assert config.hardware_envelope.target_hardware_class == "raspberry_pi_5"

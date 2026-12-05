@@ -44,7 +44,7 @@ config/lines/*.yaml
 
 当前没有引入 JSON Schema 运行依赖，也没有把 line config 接入 V-PLC、Collector、API
 或数据库。Python allowed-key/schema tables 是 Sprint 1 的结构单一真源；JSON Schema
-文件生成、配置快照持久化和 reload 生命周期仍是后续配置治理工作。
+文件生成、配置快照持久化和 reload 生命周期仍是后续配置治理工作。当前仓库中，`config/lines/demo_3_station.yaml` 是与三工位基线对应的示例；`config/lines/examples/demo_10_station.yaml` 与 `config/lines/examples/stress_20_station.yaml` 是扩展夹具，用于 loader/validator 测试，不表示当前 Demo 要支持 10 或 20 站。运行时主路径仍是 `config/mapping.yaml`。
 
 推荐文件布局：
 
@@ -512,7 +512,7 @@ NOK code 必须包含 code、稳定 name、category、severity、mode、`allow_r
 - Buffer type 仅允许 `fifo/pallet/conveyor/virtual`，position 必须位于上下游 order
   之间。
 - disabled station 可以保留在配置中供历史/未来用途，但不能成为当前 route 或 Buffer
-  endpoint。`stress_20_station.yaml` 的 WS20 因此不进入当前有效 route。
+  endpoint。`config/lines/examples/stress_20_station.yaml` 的 WS20 因此不进入当前有效 route。
 
 ### 16.6 静态负载摘要
 

@@ -1,3 +1,6 @@
+# Extension fixture, not the current Demo station count.
+# The current Demo remains a 3-station line, and the runtime path still uses config/mapping.yaml.
+# This file is kept for line_config loader/validator tests and future extension studies.
 schema_version: 1
 config_version: "2026.06.20-demo10-v1"
 line_id: LINE_DEMO_10
