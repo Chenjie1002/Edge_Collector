@@ -1,5 +1,6 @@
 import "../styles/globals.css";
 import type { ReactNode } from "react";
+import { DashboardNav } from "../components/navigation/DashboardNav";
 
 export const metadata = {
   title: "Edge MES Dashboard",
@@ -9,7 +10,10 @@ export const metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <DashboardNav />
+        {children}
+      </body>
     </html>
   );
 }
